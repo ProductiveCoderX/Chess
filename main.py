@@ -15,148 +15,148 @@ Game_modes = Literal['Player vs Player', 'Player vs Computer', 'Computer vs Comp
 class main:
 
     def __init__(self, fen=None, Game_mode:Game_modes='Player vs Computer', color='White', elo=3190, engine_time=1):
-        self.board = board(chess.Board(fen if fen else chess.STARTING_FEN))
-        self.visual = Visual(chess.Board(fen if fen else chess.STARTING_FEN))
-        self.sound = sound()
-        self.pgn = PGN()
-        self.engine = Engine('engines/stockfish', time=engine_time, elo=elo)
-        self.setting = Setting()
-        self.From = None
-        self.To = None
-        self.action = None
-        self.legality = None
-        self.color = None
-        self.king_position = None
-        self.action_list = []
-        self.undone_moves = []
-        self.result = None
-        self.reason = None
-        self.game_mode = Game_mode
-        self.promote_to = 'Queen'
-        self.player_color = self.board.white if color.lower() == 'white' else self.board.black
-        self.opponent_color = not self.player_color
+        self._board = board(chess.Board(fen if fen else chess.STARTING_FEN))
+        self._visual = Visual(chess.Board(fen if fen else chess.STARTING_FEN))
+        self._sound = sound()
+        self._pgn = PGN()
+        self._engine = Engine('stockfish', time=engine_time, elo=elo)
+        self._setting = Setting()
+        self._from = None
+        self._to = None
+        self._action = None
+        self._legality = None
+        self._color = None
+        self._king_position = None
+        self._action_list = []
+        self._undone_moves = []
+        self._result = None
+        self._reason = None
+        self._game_mode = Game_mode
+        self._promote_to = 'Queen'
+        self._player_color = self._board.white if color.lower() == 'white' else self._board.black
+        self._opponent_color = not self._player_color
 
-    def initialize_board(self):
-        self.visual.display_screen()
-        self.visual.draw_board()
-        self.visual.load_piece_images()
-        self.visual.draw_pieces()
+    def _initialize_board(self):
+        self._visual.display_screen()
+        self._visual.draw_board()
+        self._visual.load_piece_images()
+        self._visual.draw_pieces()
     
-    def rotate_board(self):
-        self.visual.toggle_orientation()
+    def _rotate_board(self):
+        self._visual.toggle_orientation()
 
-    def split_move(self, move: str):
+    def _split_move(self, move: str):
         if move:
             From, To = move[:2], move[2:4]
             Promote_to = move[4] if len(move) == 5 else None
             if Promote_to:
-                Promote_to = [piece for piece, symbol in self.board.promoting_piece.items() if symbol == Promote_to][0]
+                Promote_to = [piece for piece, symbol in self._board.promoting_piece.items() if symbol == Promote_to][0]
             return From, To, Promote_to
         else:
             return None, None, None
 
-    def move_piece(self, From, To,promote_to: str=None):
-        self.action, self.legality, self.color, self.king_position = self.board.move_piece(From, To)
-        if self.legality == 'legal':
-            self.undone_moves.clear()
-            self.visual.move_piece(From, To)
-            if self.action == 'enpassant':
-                self.sound.play('capture')
+    def move_piece(self, from_square, to_square, promote_to: str=None):
+        self._action, self._legality, self._color, self._king_position = self._board.move_piece(from_square, to_square)
+        if self._legality == 'legal':
+            self._undone_moves.clear()
+            self._visual.move_piece(from_square, to_square)
+            if self._action == 'enpassant':
+                self._sound.play('capture')
             else:
-                self.sound.play(self.action)
-            self.action_list.append(self.action)
+                self._sound.play(self._action)
+            self._action_list.append(self._action)
         
-        elif self.board.is_promotion(From, To):
+        elif self._board.is_promotion(from_square, to_square):
             if promote_to:
                 promote_to = promote_to.capitalize()
-                self.action, self.legality, self.color, self.king_position = self.board.move_piece(From, To, promote_to)
-                if self.legality == 'legal':
-                    self.visual.move_piece(From, To, promote_to)
-                    self.sound.play(self.action)
-                    self.action_list.append(self.action)
+                self._action, self._legality, self._color, self._king_position = self._board.move_piece(from_square, to_square, promote_to)
+                if self._legality == 'legal':
+                    self._visual.move_piece(from_square, to_square, promote_to)
+                    self._sound.play(self._action)
+                    self._action_list.append(self._action)
 
     def undo(self):
-        move = self.board.undo()
+        move = self._board.undo()
         if move:
-            self.visual.undo()
-            self.From = self.To = None
-            self.undone_moves.append(move)
-            if self.action_list:
-                self.action_list.pop()
+            self._visual.undo()
+            self._from = self._to = None
+            self._undone_moves.append(move)
+            if self._action_list:
+                self._action_list.pop()
 
-            if self.action_list:
-                self.action = self.action_list[-1]
-                if self.action == 'enpassant':
-                    self.sound.play('capture')
+            if self._action_list:
+                self._action = self._action_list[-1]
+                if self._action == 'enpassant':
+                    self._sound.play('capture')
                 else:
-                    self.sound.play(self.action)
+                    self._sound.play(self._action)
             else:
-                self.action = self.legality = self.king_position = self.color = None
+                self._action = self._legality = self._king_position = self._color = None
 
     def redo(self):
-        if not self.undone_moves:
+        if not self._undone_moves:
             return False
 
-        move = self.undone_moves.pop()
-        if self.board.redo(move):
+        move = self._undone_moves.pop()
+        if self._board.redo(move):
             uci = move.uci()
-            From, To, promote_to = self.split_move(uci)
-            self.visual.move_piece(From, To, promote_to)
-            self.action_list.append(self.action_list[-1] if self.action_list else 'move')
-            self.From = self.To = None
+            From, To, promote_to = self._split_move(uci)
+            self._visual.move_piece(From, To, promote_to)
+            self._action_list.append(self._action_list[-1] if self._action_list else 'move')
+            self._from = self._to = None
             return True
         return False
 
     def turn(self):
-        if self.game_mode == 'Player vs Player':
-            return self.player_color
-        elif self.game_mode == 'Player vs Computer':
-            return self.board.Board.turn
+        if self._game_mode == 'Player vs Player':
+            return self._player_color
+        elif self._game_mode == 'Player vs Computer':
+            return self._board.Board.turn
 
     def is_game_over(self):
-        self.result, self.reason = self.board.is_game_over()
-        return bool(self.result)
+        self._result, self._reason = self._board.is_game_over()
+        return bool(self._result)
 
     def engine_move(self):
-        return self.engine.get_best_move(self.board.Board)
+        return self._engine.get_best_move(self._board.Board)
 
     def mainloop(self):
         game = True
 
         # Display the chess board
-        self.initialize_board()
+        self._initialize_board()
 
-        if self.player_color == self.board.black and 'computer' in self.game_mode.lower():
+        if self._player_color == self._board.black and 'computer' in self._game_mode.lower():
             print('Rotating board for black player...')
-            self.rotate_board()
+            self._rotate_board()
 
         while True:
 
-            if self.game_mode == 'Computer vs Computer' and game:
-                From, To, promote_to = self.split_move(self.engine_move())
+            if self._game_mode == 'Computer vs Computer' and game:
+                From, To, promote_to = self._split_move(self.engine_move())
                 if From:
                     self.move_piece(From, To, promote_to)
 
             for event in pygame.event.get():
                 # Selecting game modes.               
                 if event.type == pygame.MOUSEBUTTONDOWN and self.is_game_over() == False:
-                    if self.turn() == self.player_color:
+                    if self.turn() == self._player_color:
                         pos = pygame.mouse.get_pos()
-                        square, piece_color = self.visual.get_square_info_and_piece_color(pos)
+                        square, piece_color = self._visual.get_square_info_and_piece_color(pos)
 
                         # Getting initial and final position of piece for making move
-                        if self.From == None:
-                            self.From = square if piece_color == self.board.piece_color() else None
-                        elif self.To == None:
-                            self.To,self.From = (square,self.From) if piece_color != self.board.piece_color() else (None,square)
-                        print(self.From,self.To)
+                        if self._from == None:
+                            self._from = square if piece_color == self._board.piece_color() else None
+                        elif self._to == None:
+                            self._to,self._from = (square,self._from) if piece_color != self._board.piece_color() else (None,square)
+                        print(self._from,self._to)
                         # Making move of the piece
-                        if self.From != None and self.To != None:
-                            self.move_piece(self.From,self.To, self.promote_to)
+                        if self._from != None and self._to != None:
+                            self.move_piece(self._from,self._to, self._promote_to)
 
-                            self.From = self.To = None
-                    if self.turn() == self.opponent_color:
-                        From, To, promote_to = self.split_move(self.engine_move())
+                            self._from = self._to = None
+                    if self.turn() == self._opponent_color:
+                        From, To, promote_to = self._split_move(self.engine_move())
                         if From:
                             self.move_piece(From, To, promote_to)
 
@@ -184,8 +184,8 @@ class main:
             # Checking whether the game is ended or not
             if self.is_game_over() and game:
                 game = False
-                self.sound.play('end')
-                print(self.result,'by',self.reason)
+                self._sound.play('end')
+                print(self._result,'by',self._reason)
 
             pygame.display.update()
 
