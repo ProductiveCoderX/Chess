@@ -19,7 +19,7 @@ class main:
         self.visual = Visual(chess.Board(fen if fen else chess.STARTING_FEN))
         self.sound = sound()
         self.pgn = PGN()
-        self.engine = Engine('stockfish', time=engine_time, elo=elo)
+        self.engine = Engine('engines/stockfish', time=engine_time, elo=elo)
         self.setting = Setting()
         self.From = None
         self.To = None

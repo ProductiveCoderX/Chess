@@ -10,7 +10,7 @@ class Visual:
         self.rows = self.cols = 8
         self.square_size = self.screenheight // self.rows  # Size of a square
         self.screen = None
-        self.image_path = os.path.join(os.path.dirname(__file__), "assets", "images", "imgs-128px")
+        self.image_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets", "images", "imgs-128px")
         self.piece_images = {}  # Dictionary to store loaded piece images
         self.promoting_piece = {'Queen':'q', 'Rook':'r', 'Bishop':'b', 'Knight':'n'}
         self.dark_square_color = (119, 154, 88)
