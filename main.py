@@ -3,6 +3,7 @@ from src.pgn import PGN
 from src.setting import Setting
 from src.visual import Visual
 from src.engine import Engine
+from src.download import ensure_stockfish_async
 from src.sound import sound
 from typing import Literal, Optional
 import pygame
@@ -19,7 +20,11 @@ class main:
         self._visual = Visual(chess.Board(fen if fen else chess.STARTING_FEN))
         self._sound = sound()
         self._pgn = PGN()
-        self._engine = Engine('stockfish', time=engine_time, elo=elo)
+        # Only download / start Stockfish when a computer is actually playing.
+        # Start download in background FIRST, so board/sound setup runs in parallel.
+        self._needs_engine = 'computer' in Game_mode.lower()
+        self._download_thread = ensure_stockfish_async() if self._needs_engine else None
+        self._engine = Engine('stockfish', time=engine_time, elo=elo, download_thread=self._download_thread) if self._needs_engine else None
         self._setting = Setting()
         self._from = None
         self._to = None
@@ -118,6 +123,8 @@ class main:
         return bool(self._result)
 
     def engine_move(self):
+        if self._engine is None:
+            return None
         return self._engine.get_best_move(self._board.Board)
 
     def mainloop(self):
