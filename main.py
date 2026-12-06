@@ -17,7 +17,7 @@ class main:
 
     def __init__(self, fen=None, Game_mode:Game_modes='Player vs Computer', color='White', elo=3190, engine_time=1):
         self._board = board(chess.Board(fen if fen else chess.STARTING_FEN))
-        self._visual = Visual(chess.Board(fen if fen else chess.STARTING_FEN))
+        self._visual = Visual(chess.Board(fen if fen else chess.STARTING_FEN), board_theme='wood', piece_theme='neo')  # green board + classic pieces by default
         self._sound = sound()
         self._pgn = PGN()
         # Only download / start Stockfish when a computer is actually playing.
@@ -43,6 +43,7 @@ class main:
 
     def _initialize_board(self):
         self._visual.display_screen()
+        self._visual.load_board_image()
         self._visual.draw_board()
         self._visual.load_piece_images()
         self._visual.draw_pieces()

@@ -35,20 +35,21 @@ from typing import Any, Callable, Iterator, Optional
 import chess
 import chess.engine
 
-CLASSIFICATION_STYLE: dict[str, tuple[str, str]] = {
-    "Brilliant":  ("#26c2a3", "!!"),
-    "Great":      ("#749bbf", "!"),
-    "Best":       ("#81b64c", ""),
-    "Excellent":  ("#81b64c", ""),
-    "Good":       ("#95b776", ""),
-    "Book":       ("#d5a47d", ""),
-    "Inaccuracy": ("#f7c631", "?!"),
-    "Mistake":    ("#ffa459", "?"),
-    "Miss":       ("#ff7769", "?"),
-    "Blunder":    ("#fa412d", "??"),
-    "Forced":     ("#81b64c", ""),
-    "Illegal":    ("#fa412d", ""),
+CLASSIFICATION_STYLE = {
+    "Brilliant":  ("#26c2a3", "!!"),  # unchanged - matches screenshot
+    "Great":      ("#749bbf", "!"),   # unchanged
+    "Best":       ("#81b64c", "★"),   # was "" -> star, screenshot
+    "Excellent":  ("#81b64c", "👍"),  # was "" -> thumbs-up, screenshot
+    "Good":       ("#95b776", "✓"),   # was "" -> check, screenshot
+    "Book":       ("#d5a47d", "📖"),  # was "" -> open book, screenshot
+    "Inaccuracy": ("#f7c631", "?!"),  # unchanged
+    "Mistake":    ("#ffa459", "?"),   # unchanged
+    "Miss":       ("#ff7769", "✕"),   # was "?" -> cross, screenshot
+    "Blunder":    ("#fa412d", "??"),  # unchanged
+    "Forced":     ("#81b64c", "→"),   # was "" -> right arrow, screenshot
+    "Illegal":    ("#fa412d", ""),   # not in screenshot, kept empty
 }
+
 COLORS = {k: v[0] for k, v in CLASSIFICATION_STYLE.items()}
 RESET = "\033[0m"
 
