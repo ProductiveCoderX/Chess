@@ -1,0 +1,2 @@
+chessdotcom
+python-chess
