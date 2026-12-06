@@ -17,7 +17,7 @@ class main:
 
     def __init__(self, fen=None, Game_mode:Game_modes='Player vs Computer', color='White', elo=3190, engine_time=1):
         self._board = board(chess.Board(fen if fen else chess.STARTING_FEN))
-        self._visual = Visual(chess.Board(fen if fen else chess.STARTING_FEN), board_theme='wood', piece_theme='neo')  # green board + classic pieces by default
+        self._visual = Visual(chess.Board(fen if fen else chess.STARTING_FEN), board_theme='wood', piece_theme='neo')
         self._sound = sound()
         self._pgn = PGN()
         # Only download / start Stockfish when a computer is actually playing.
@@ -42,11 +42,8 @@ class main:
         self._opponent_color = not self._player_color
 
     def _initialize_board(self):
+        # display_screen() already loads board + pieces and redraws once.
         self._visual.display_screen()
-        self._visual.load_board_image()
-        self._visual.draw_board()
-        self._visual.load_piece_images()
-        self._visual.draw_pieces()
     
     def _rotate_board(self):
         self._visual.toggle_orientation()
@@ -146,11 +143,21 @@ class main:
                     self.move_piece(From, To, promote_to)
 
             for event in pygame.event.get():
+                # Resize: Pygame clears the window on resize - redraw immediately.
+                # Without this, screen stays black until next move/undo (which redraws).
+                if event.type == pygame.VIDEORESIZE:
+                    self._visual.resize(event.w, event.h)
+                    continue
+                if event.type == pygame.VIDEOEXPOSE:
+                    self._visual.redraw()
+                    continue
                 # Selecting game modes.               
                 if event.type == pygame.MOUSEBUTTONDOWN and self.is_game_over() == False:
                     if self.turn() == self._player_color:
                         pos = pygame.mouse.get_pos()
                         square, piece_color = self._visual.get_square_info_and_piece_color(pos)
+                        if square is None:
+                            continue  # clicked in black bars outside board
 
                         # Getting initial and final position of piece for making move
                         if self._from == None:
