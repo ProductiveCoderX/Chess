@@ -17,7 +17,7 @@ class main:
 
     def __init__(self, fen=None, Game_mode:Game_modes='Player vs Computer', color='White', elo=3190, engine_time=1):
         self._board = board(chess.Board(fen if fen else chess.STARTING_FEN))
-        self._visual = Visual(chess.Board(fen if fen else chess.STARTING_FEN), board_theme='wood', piece_theme='neo')
+        self._visual = Visual(chess.Board(fen if fen else chess.STARTING_FEN))
         self._sound = sound()
         self._pgn = PGN()
         # Only download / start Stockfish when a computer is actually playing.
@@ -42,7 +42,6 @@ class main:
         self._opponent_color = not self._player_color
 
     def _initialize_board(self):
-        # display_screen() already loads board + pieces and redraws once.
         self._visual.display_screen()
     
     def _rotate_board(self):
@@ -143,55 +142,60 @@ class main:
                     self.move_piece(From, To, promote_to)
 
             for event in pygame.event.get():
-                # Resize: Pygame clears the window on resize - redraw immediately.
-                # Without this, screen stays black until next move/undo (which redraws).
                 if event.type == pygame.VIDEORESIZE:
                     self._visual.resize(event.w, event.h)
                     continue
                 if event.type == pygame.VIDEOEXPOSE:
                     self._visual.redraw()
                     continue
-                # Selecting game modes.               
-                if event.type == pygame.MOUSEBUTTONDOWN and self.is_game_over() == False:
+                if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and self.is_game_over() == False:
                     if self.turn() == self._player_color:
-                        pos = pygame.mouse.get_pos()
-                        square, piece_color = self._visual.get_square_info_and_piece_color(pos)
-                        if square is None:
-                            continue  # clicked in black bars outside board
-
-                        # Getting initial and final position of piece for making move
-                        if self._from == None:
-                            self._from = square if piece_color == self._board.piece_color() else None
-                        elif self._to == None:
-                            self._to,self._from = (square,self._from) if piece_color != self._board.piece_color() else (None,square)
-                        print(self._from,self._to)
-                        # Making move of the piece
-                        if self._from != None and self._to != None:
-                            self.move_piece(self._from,self._to, self._promote_to)
-
+                        self._visual.start_drag(pygame.mouse.get_pos())
+                    continue
+                if event.type == pygame.MOUSEMOTION:
+                    self._visual.update_drag(pygame.mouse.get_pos())
+                    continue
+                if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and self.is_game_over() == False:
+                    if self.turn() == self._player_color:
+                        result = self._visual.end_drag(pygame.mouse.get_pos())
+                        if result is not None:
+                            From, To = result
+                            before = len(self._board.Board.move_stack)
+                            self.move_piece(From, To, self._promote_to)
+                            if len(self._board.Board.move_stack) == before:
+                                if self._board.Board.is_check():
+                                    self._sound.play('illegal')
+                                else:
+                                    self._visual.selected_square = chess.parse_square(From)
+                                    self._visual.redraw()
+                            else:
+                                if self.turn() == self._opponent_color and 'computer' in self._game_mode.lower():
+                                    From2, To2, promote2 = self._split_move(self.engine_move())
+                                    if From2:
+                                        self.move_piece(From2, To2, promote2)
                             self._from = self._to = None
-                    if self.turn() == self._opponent_color:
-                        From, To, promote_to = self._split_move(self.engine_move())
-                        if From:
-                            self.move_piece(From, To, promote_to)
-
+                        else:
+                            # Click-click: second click = destination (incl. capture).
+                            pos = pygame.mouse.get_pos()
+                            square, _ = self._visual.get_square_info_and_piece_color(pos)
+                            if square is not None and self._visual.selected_square is not None:
+                                src = chess.square_name(self._visual.selected_square)
+                                if square != src and square in self._visual.legal_destinations(src):
+                                    self.move_piece(src, square, self._promote_to)
+                                    self._from = self._to = None
+                                    if self.turn() == self._opponent_color and 'computer' in self._game_mode.lower():
+                                        From2, To2, promote2 = self._split_move(self.engine_move())
+                                        if From2:
+                                            self.move_piece(From2, To2, promote2)
+                    continue
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_LEFT:
                         game = True
                         self.undo()
-                    
                     elif event.key == pygame.K_RIGHT:
                         self.redo()
-
-                    elif event.key == pygame.K_UP:
-                        pass
-
-                    elif event.key == pygame.K_DOWN:
-                        pass
-
                     elif event.key == pygame.K_SPACE:
                         game = not game
-
                 elif event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
