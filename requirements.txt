@@ -1,3 +1,3 @@
-chessdotcom
-python-chess
+chess.com
+chess
 pygame
