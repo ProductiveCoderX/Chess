@@ -26,7 +26,7 @@ support.
 Install the dependencies:
 
 ```powershell
-python -m pip install pygame python-chess
+python -m pip install -r requirements.txt
 ```
 
 ## Run
