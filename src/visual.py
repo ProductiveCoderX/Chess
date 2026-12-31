@@ -1,9 +1,13 @@
+from typing import Literal
 import pygame
 import chess
 import os
 
+board_theme = Literal['8_Bit', 'Bases', 'Blue', 'Brown', 'Bubblegum', 'Burled_Wood', 'Checkers', 'Chess Event Naroditsky Memorial', 'Chess Event-Esport World Cup 2026', 'Chess The Musical', 'Dark Blue', 'Dash', 'Glass', 'Graffiti', 'Green', 'Icy_Sea', 'Light', 'Lolz', 'Marble', 'Metal', 'Neon', 'Newspaper', 'Orange', 'Parchment', 'Pink', 'Purple', 'Red', 'Sand', 'Sky And Sea.Jpg', 'Sky', 'Stone', 'Tan', 'Tournament', 'Translucent', 'Walnut', 'Wood']
+piece_theme = Literal['3D_Chesskid', '3D_Plastic', '3D_Staunton', '3D_Wood', '8_Bit', 'Alpha', 'Bases', 'Blindfold', 'Book', 'Bubblegum', 'Cases', 'Classic', 'Club', 'Condal', 'Dash', 'Game_Room', 'Glass', 'Gothic', 'Graffiti', 'Icy_Sea', 'Light', 'Lolz', 'Luca', 'Marble', 'Maya', 'Metal', 'Modern', 'Nature', 'Neo', 'Neon', 'Neo_Angle', 'Neo_Wood', 'Newspapaer', 'Ocean', 'Sky', 'Space', 'Tigers', 'Tournament', 'Wood']
+
 class Visual:
-    def __init__(self, chess_board, board_theme="green", piece_theme="classic"):
+    def __init__(self, chess_board, board_theme: board_theme="Green", piece_theme: piece_theme="Classic"):
         self.board = chess_board
         self.screenheight = 800
         self.screenwidth = 800

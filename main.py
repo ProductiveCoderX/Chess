@@ -4,7 +4,7 @@ from src.setting import Setting
 from src.visual import Visual
 from src.engine import Engine
 from src.download import ensure_stockfish_async
-from src.sound import sound
+from src.sound import Sound
 from typing import Literal, Optional
 import pygame
 import chess
@@ -17,8 +17,8 @@ class main:
 
     def __init__(self, fen=None, Game_mode:Game_modes='Player vs Computer', color='White', elo=3190, engine_time=1):
         self._board = board(chess.Board(fen if fen else chess.STARTING_FEN))
-        self._visual = Visual(chess.Board(fen if fen else chess.STARTING_FEN))
-        self._sound = sound()
+        self._visual = Visual(chess.Board(fen if fen else chess.STARTING_FEN), board_theme='Wood', piece_theme='Wood')
+        self._sound = Sound(sound_theme='Space')
         self._pgn = PGN()
         # Only download / start Stockfish when a computer is actually playing.
         # Start download in background FIRST, so board/sound setup runs in parallel.
